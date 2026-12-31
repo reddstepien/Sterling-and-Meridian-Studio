@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Sterling OS</title><link rel="icon" type="image/png" href="icon.png"><link rel="stylesheet" href="fonts.css">
+<script data-first>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||""}catch(e){}</script>
+<style>
+:root{--canvas:#080C0B;--deep:#050807;--s1:#101714;--s2:#16201B;--s3:#1D2A23;--line:#24372D;--control:#60796A;--text:#EDF2EC;--text2:#CDD8D0;--muted:#A6B5AB;--accent:#78D5A3;--bright:#B3F0CD;--adeep:#123A27;--onaccent:#092315;--warn:#E3BF78;--danger:#F09A9A;--glow:120,213,163}
+:root[data-theme=blue]{--canvas:#080D13;--deep:#05090E;--s1:#111B26;--s2:#162330;--s3:#1D2D3D;--line:#253A4D;--control:#5F7A90;--text2:#CCD8E2;--muted:#A5B3C0;--accent:#89CFF1;--bright:#C6ECFF;--adeep:#153446;--onaccent:#071C28;--glow:137,207,241}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html{background:var(--deep)}html,body{margin:0;height:100%}
+body{background:radial-gradient(60% 55% at 50% 42%,rgba(var(--glow),.09),transparent 70%),var(--canvas);color:var(--text);font:400 15px/1.55 Inter,"Segoe UI Variable Text","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden}
+select,button,input,.btn{background:var(--s2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;min-height:2.6em}
+input,select{border-color:var(--control)}
+button,summary,.btn{cursor:pointer;transition:background .12s,border-color .12s}button:hover,.btn:hover{background:var(--s3);border-color:var(--control)}
+button.on{background:var(--adeep);border-color:var(--accent);color:var(--bright)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--onaccent);font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 20px;min-height:56px;border-bottom:1px solid var(--line);background:var(--s1)}
+h1{display:flex;align-items:center;gap:10px;margin:0 18px 0 0;font-size:15px;font-weight:600;letter-spacing:.22em}
+h1 small{font-size:11px;color:var(--muted);letter-spacing:.14em}
+header .nav{background:transparent;border-color:transparent;color:var(--text2)}header .nav:hover{background:var(--s3);color:var(--text)}
+.spacer{flex:1}#clock{font-size:15px;color:var(--text2);margin-left:8px}
+details{position:relative}summary{list-style:none;padding:7px 12px;border:1px solid var(--line);border-radius:9px;background:var(--s2)}
+details>div{position:absolute;right:0;top:calc(100% + 8px);z-index:950;display:flex;flex-direction:column;gap:8px;width:250px;padding:14px;background:var(--s2);border:1px solid var(--control);border-radius:14px;box-shadow:0 18px 40px #000a}
+main{flex:1;min-height:0;display:flex;gap:20px;padding:20px 32px 0}
+#home{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;overflow:auto}
+#date{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#greet{font-size:clamp(28px,4.4vh,42px);font-weight:500;line-height:1.25;margin-top:6px}#context{color:var(--text2)}
+#orb{width:clamp(130px,31vh,320px);aspect-ratio:1;margin:8px 0;flex:none}
+#state{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--bright);display:flex;gap:8px;align-items:center}
+#state::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent)}
+[data-s=error] #state::before{background:var(--danger)}[data-s=offline] #state::before{background:var(--muted)}
+#cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.card{width:220px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card small{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.card b{display:block;font-weight:600;margin:4px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.card span{font-size:12px;color:var(--text2)}
+#mods{flex:3;min-width:0;display:flex;flex-direction:column;min-height:0}.mod{flex:1;min-height:0}
+body:not(.busy):not(.ar) #mods{display:none}
+aside{width:300px;display:flex;flex-direction:column;gap:16px;min-height:0}aside:not(:has(>:not([hidden]))){display:none}
+body.busy:not(.ar) #home{position:fixed;left:6px;bottom:10px;flex:none;overflow:visible;pointer-events:none}
+body.busy:not(.ar) #home>:not(#orb):not(#state){display:none}body.busy:not(.ar) #orb{width:74px;margin:0}
+@media(max-height:720px){body:not(.busy):not(.ar) #orb{width:130px;margin:2px 0}body:not(.ar) #greet{font-size:26px;margin:0}body:not(.ar) #cards{margin-top:8px}.card{padding:8px 14px}}
+@media(max-width:1100px){header .nav{padding:7px 8px}body.busy:not(.ar) #home{display:none}main{padding:16px 16px 0}aside{width:250px}}
+.panel,.cam{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.panel>b,.cam>b{font-size:1.14em;font-weight:600}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row input{flex:1;min-width:0}
+#wall:has(.cam:not([hidden])~.cam:not([hidden])){grid-template-columns:1fr 1fr}#wall{display:grid;grid-template-columns:1fr;grid-auto-rows:1fr;gap:16px;min-height:0;height:100%}
+
+.view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--muted)}.view iframe{width:100%;height:100%;border:0;border-radius:8px}
+textarea{flex:1;background:transparent;color:var(--text);border:0;resize:none;font:inherit;line-height:1.6}
+.scroll{overflow:auto;flex:1;white-space:pre-wrap;line-height:1.65}
+.item{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.item span{flex:1}.done span{text-decoration:line-through;color:var(--muted)}
+#stage{position:relative;transform:scaleX(-1)}#stage video{display:block;width:100%}#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+body.full aside{display:none}
+footer{padding:10px 16px 16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#log{color:var(--text2);min-height:21px;max-width:760px;text-align:center}
+/* A caption, never a page: long speech must not spread over the screens. */
+#log{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;max-height:4.8em}
+#tips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#tips button{font-size:12px;color:var(--text2);background:transparent;border-radius:99px}
+body.busy #tips,body.ar #tips,body.ar #cards{display:none}
+#cmd{width:min(760px,100%);display:flex;gap:8px;padding:6px;background:var(--s2);border:1px solid var(--control);border-radius:14px;box-shadow:0 10px 30px #0008}
+#cmd:focus-within{border-color:var(--accent)}#q{flex:1;min-width:0;background:transparent;border:0;outline:0;padding:0 10px;height:44px}
+/* Full-screen tracking view: camera behind, screens floating around you */
+.x{display:none}
+.bar{display:flex;gap:6px}.bar button{min-height:0;padding:3px 9px}.bar input{flex:1;min-width:0;min-height:0;padding:3px 9px}
+.view canvas{width:100%;height:100%;background:#fff;border-radius:8px;cursor:default}
+.view.web{flex-direction:column;gap:6px;align-items:stretch}.view.web .pane{flex:1;min-height:0;position:relative}.view.web canvas{position:absolute;inset:0}
+body.ar{background:transparent}
+body.ar aside{display:flex!important}
+body.ar main{padding:0}
+body.ar #me{position:fixed;inset:0;z-index:-1;padding:0;border:0;border-radius:0;box-shadow:none;background:none}
+body.ar #me>b,body.ar #draw{display:none}
+body.ar #stage{position:absolute;inset:0}
+body.ar #stage video{width:100%;height:100%;object-fit:cover;opacity:.45}
+body.ar #gest{position:fixed;left:50%;transform:translateX(-50%);bottom:112px;white-space:nowrap;font-size:13px;padding:5px 14px;border-radius:99px;background:var(--s1);border:1px solid var(--line);z-index:10000}
+body.ar #home{position:fixed;top:60px;left:50%;transform:translateX(-50%);pointer-events:none;overflow:visible;flex:none}
+body.ar #home>:not(#orb):not(#state){display:none}body.ar #orb{width:90px;margin:0}
+body.ar header,body.ar footer{position:relative;z-index:10000}body.ar footer{margin-top:auto}body.ar header{background:#06100ccc}
+body.ar #log{text-shadow:0 0 6px #000}
+body.ar .win{position:fixed;margin:0;overflow:hidden;background:color-mix(in srgb,var(--s1) 96%,transparent);border:2px solid color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 14px 34px #0009}
+body.ar .win.hover{border-color:var(--bright)}
+body.ar .win.held{border-color:#fff;box-shadow:0 0 40px rgba(var(--glow),.6)}
+body.ar .win .x{display:block;position:absolute;top:6px;right:8px;padding:0 8px;min-height:0}
+body.ar .win .x.min{right:44px}
+#dock{display:none}body.ar #dock{display:flex;flex-wrap:wrap;gap:8px;position:fixed;left:100px;bottom:96px;z-index:10006;max-width:40vw}#dock button{background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:4px 14px}
+.cursor{position:fixed;z-index:2000;width:26px;height:26px;margin:-13px;border:2px solid var(--bright);border-radius:50%;box-shadow:0 0 14px var(--accent);pointer-events:none}
+.cursor::after{content:attr(data-doing);position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000}
+.ripple{position:fixed;z-index:10001;width:44px;height:44px;margin:-22px;border:2px solid #fff;border-radius:50%;pointer-events:none;animation:ripple .4s ease-out forwards}@keyframes ripple{from{transform:scale(.3);opacity:1}to{transform:scale(1.3);opacity:0}}
+.cursor.armed{border-color:var(--warn);box-shadow:0 0 16px var(--warn)}
+.cursor.pinch{width:14px;height:14px;margin:-7px;background:var(--bright)}
+#rail{width:72px;flex:none;display:flex;flex-direction:column;gap:4px;margin:-20px 0 0 -32px;padding:12px 10px;background:var(--s1);border-right:1px solid var(--line);overflow:auto;z-index:900}
+#rail button{display:flex;align-items:center;justify-content:center;gap:12px;flex:none;min-height:44px;padding:0 12px;background:transparent;border-color:transparent;border-left:3px solid transparent;color:var(--text2)}
+#rail button:hover{background:var(--s3);color:var(--text)}#rail button.on{background:var(--adeep);border-left-color:var(--accent);color:var(--bright)}
+#rail svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#rail span{display:none}#rail #wide{margin-top:auto}
+body.wide #rail{width:208px}body.wide #rail button{justify-content:flex-start}body.wide #rail span{display:inline}body.wide #wide svg{transform:rotate(180deg)}
+.cols{display:flex;flex-wrap:wrap;gap:16px;overflow:auto;flex:1;align-content:flex-start}.col{display:flex;flex-direction:column;gap:16px;min-width:0}.col.main{flex:2 1 420px}.col.side{flex:1 1 250px}
+.box{background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}h3{margin:0 0 10px;font-size:16px;font-weight:600}
+.order{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.order:first-child{border-top:0}
+.rank{font:600 20px ui-monospace,Consolas,monospace;color:var(--accent)}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.grow small,.hint{display:block;color:var(--muted);font-size:13px}
+.tick{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--control);flex:none}.tick:hover{border-color:var(--accent)}
+.tag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--control);border-radius:99px;padding:1px 9px;white-space:nowrap}
+.tag.fixed{border-color:var(--accent);color:var(--bright)}.tag.clash{border-color:var(--warn);color:var(--warn)}
+#ftime{font-size:46px;font-weight:500;line-height:1.15}#fbar{width:100%;height:6px;margin:10px 0;accent-color:var(--accent)}
+#add input,#lead input,#money input{min-width:110px}
+.scroll.plain{white-space:normal;display:flex;flex-direction:column;gap:14px}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1 1 150px;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.stat small{display:block;color:var(--muted)}.stat b{font-size:28px;font-weight:500}
+.tbl{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th{font-size:12px;color:var(--muted);font-weight:600}th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}td select,td button{min-height:0;padding:4px 8px}
+.late{color:var(--warn);font-weight:600}.empty{border:1px dashed var(--control);border-radius:14px;padding:22px;text-align:center;color:var(--text2)}
+.head{justify-content:space-between;align-items:center}#detail textarea{width:100%;background:var(--s1);border:1px solid var(--control);border-radius:9px;padding:10px}
+body.ar #rail{position:fixed;left:8px;top:68px;margin:0;border:1px solid var(--line);border-radius:14px;max-height:calc(100vh - 190px)}body.ar #wide{display:none!important}body.ar.wide #rail{width:72px}body.ar.wide #rail span{display:none}
+@media(max-width:1100px){#rail{margin:-16px 0 0 -16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- Look ---- */
+:root{--canvas:#070B0A;--deep:#040706;--s1:#0C1311;--s2:#121B17;--s3:#1A2721;--line:#1F3129;--serif:"Instrument Serif",Georgia,serif}
+:root[data-theme=blue]{--canvas:#070C12;--deep:#04080D;--s1:#0E1721;--s2:#14202C;--s3:#1C2C3B;--line:#213447}
+body{font:400 15px/1.55 Geist,"Segoe UI Variable Text","Segoe UI",sans-serif;background:radial-gradient(90% 70% at 50% 38%,rgba(var(--glow),.085),transparent 70%),var(--canvas)}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}body.ar:not(:has(#me[hidden])) #sky{display:none}
+select,button,input,.btn{border-radius:6px}
+header{background:transparent;border-bottom:1px solid var(--line);padding:6px 18px;gap:4px}
+h1{font:400 27px/1 var(--serif);letter-spacing:.01em;gap:11px}
+header>button,summary{background:transparent;border-color:transparent;color:var(--text2);display:flex;align-items:center;gap:8px;padding:7px 11px}
+header>button::before{content:"";width:6px;height:6px;border-radius:50%;border:1px solid var(--muted)}
+header>button.on{background:transparent;border-color:transparent;color:var(--bright)}header>button.on::before{background:var(--accent);border-color:var(--accent);box-shadow:0 0 8px var(--accent)}
+header>button:hover,summary:hover{background:var(--s2);border-color:transparent}
+#clock{font:400 22px var(--serif);margin-left:12px;min-width:4.6em;text-align:right}
+details>div{background:var(--s1);border-color:var(--line);max-height:calc(100vh - 90px);overflow:auto;width:272px}details>div label{color:var(--muted);font-size:13px;margin-top:4px}input[type=range]{accent-color:var(--accent);padding:0;border:0;background:none;min-height:1.6em}
+#rail{position:relative;width:88px;background:transparent;gap:0;padding:8px 0;scrollbar-width:none}
+#rail button{flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:5px 2px;border:0;border-radius:0;background:none;color:var(--muted)}
+#rail button:hover{background:linear-gradient(90deg,rgba(var(--glow),.09),transparent);color:var(--text)}#rail button.on{background:linear-gradient(90deg,rgba(var(--glow),.13),transparent);color:var(--bright)}
+#rail span{display:block;font-size:11.5px;font-weight:500}#rail hr{border:0;border-top:1px solid var(--line);width:40px;margin:6px auto;flex:none}
+#ink{position:absolute;left:0;top:0;width:3px;border-radius:0 3px 3px 0;background:var(--accent);box-shadow:0 0 14px var(--accent);transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .15s;pointer-events:none}
+@media(max-height:700px){#rail button{min-height:40px}#rail span{display:none}}
+#greet{font:400 clamp(38px,7vh,68px)/1.05 var(--serif);margin:0}#date{letter-spacing:0;text-transform:none;font-size:14px;font-weight:400}
+#context{font-size:16px}#orb{width:clamp(120px,calc(100vh - 520px),430px);flex:none;margin:-6px 0 -14px;cursor:grab}#orb:active{cursor:grabbing}
+body:not(.ar) #orb{pointer-events:auto}
+#state{font-size:13px;letter-spacing:0;font-weight:500}
+#cards{gap:0;margin-top:20px}.card{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:2px 26px;width:250px}.card:first-child{border-left:0}
+.card small{text-transform:none;letter-spacing:0;font-weight:400;font-size:13px}.card b{font:400 23px var(--serif)}
+#tips button{border:0;color:var(--muted);font-size:13px}#tips button:hover{color:var(--bright);background:none}
+.mod:not([hidden]){animation:rise .28s cubic-bezier(.22,1,.36,1)}body.ar .mod{animation:none}
+@keyframes rise{from{opacity:0;transform:perspective(900px) translateY(10px) rotateX(3deg)}to{opacity:1;transform:none}}
+body:not(.ar) .mod.panel{background:none;border:0;border-radius:0;padding:4px 6px}
+.panel>b,.cam>b,body:not(.ar) .mod.panel>b{font:400 34px/1.15 var(--serif)}.panel>b{font-size:27px}
+.box{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 0 4px}h3{font:400 22px var(--serif)}
+.col{gap:20px}.cols{gap:40px}
+.stats{gap:0;border-block:1px solid var(--line)}.stat{background:none;border:0;border-left:1px solid var(--line);border-radius:0;padding:12px 20px}.stat:first-child{border-left:0;padding-left:0}.stat b{font:400 44px/1.15 var(--serif)}
+#ftime{font:400 76px/1 var(--serif)}.rank{font:400 30px var(--serif)}
+.tag{letter-spacing:0;text-transform:none;font-weight:500;font-size:12px;border-radius:4px}
+.empty{border:0;border-radius:0;text-align:left;padding:16px 0;color:var(--muted)}
+#board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));column-gap:28px}
+.agent button.copy{display:block;margin:6px 0;font-size:13px;text-align:left}
+#jobnew{display:flex;gap:10px;margin:4px 0 14px}#jobnew input{flex:1;min-width:0}
+.job{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}.job h3{font:400 21px var(--serif);margin:0 0 6px}.job p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.job ol{margin:8px 0;padding-left:22px}.job li{margin:4px 0;color:var(--muted)}.job li.run{color:var(--bright)}.job li.done{color:var(--text2)}.job details p{color:var(--text2);font-size:14px}
+.job summary{cursor:pointer;color:var(--accent);font-size:14px;margin:4px 0}
+#ptext{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;max-width:75ch}#pacts{margin:0 0 12px}
+.job .acts,#pacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.agent{display:flex;gap:18px;align-items:center;padding:15px 14px 15px 4px;border-bottom:1px solid var(--line)}
+.agent i{width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;font:400 28px var(--serif);font-style:normal;color:var(--bright);background:radial-gradient(circle at 62% 66%,rgba(var(--glow),.55),rgba(var(--glow),.06) 60%,transparent);border:1px solid var(--line)}
+.agent.on i{border-color:var(--accent);box-shadow:0 0 18px rgba(var(--glow),.35)}.agent strong{font:400 25px var(--serif);display:block}.agent span{color:var(--text2);display:block}.agent small{color:var(--muted);display:block;font-size:13px}
+button:disabled{opacity:.65;cursor:default}
+#cmd{background:color-mix(in srgb,var(--s2) 88%,transparent);border-color:var(--line);border-radius:10px;box-shadow:0 14px 40px #0009}#cmd:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--glow),.13),0 14px 40px #0009}
+body.ar .win{border-width:1px;border-radius:12px;box-shadow:0 24px 60px #000b,inset 0 1px 0 rgba(var(--glow),.22);cursor:default}
+body.ar .win>b{cursor:move;user-select:none}body.ar .win::after{content:"";position:absolute;right:5px;bottom:5px;width:11px;height:11px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);cursor:nwse-resize}
+body.ar #rail{background:color-mix(in srgb,var(--s1) 92%,transparent);width:80px}body.ar.wide #rail{width:80px}
+body.busy:not(.ar) #orb{width:84px;margin:0}
+@media(max-height:720px){body:not(.busy):not(.ar) #orb{margin:-14px 0 -20px}body:not(.ar) #greet{font-size:38px}body:not(.ar) #cards{margin-top:6px}.card{padding:2px 18px}}
+.card button{display:block;margin-top:10px}.card:only-child{text-align:center}.card:only-child button{margin-inline:auto}
+body:not(.ar) #rail{position:fixed;left:0;top:var(--head,57px);bottom:0;margin:0;border-right:1px solid var(--line)}body:not(.ar) main{padding-left:120px}body:not(.ar) footer{padding-left:104px}
+body.busy:not(.ar) #home{z-index:950;left:6px}body.busy:not(.ar) #rail{bottom:118px}
+@media(max-width:1100px){body:not(.ar) main{padding-left:104px}}
+body.ar:has(#me[hidden]) .win{background:var(--s1)}
+/* Tracking: everything but the words is see-through, so your hands stay visible. Desk mode stays solid. */
+body.ar:has(#me:not([hidden])) #stage video{opacity:1}
+body.ar:has(#me:not([hidden])) :is(.win,header,#rail,#cmd,#gest,details>div){background:transparent;box-shadow:none;backdrop-filter:none}
+body.ar:has(#me:not([hidden])) :is(.box,.stat,.card,.empty,.win .panel,.win .cam){background:transparent}
+body.ar:has(#me:not([hidden])) .win :is(button,input,select,textarea,.btn,.agent i),body.ar:has(#me:not([hidden])) :is(header,footer,#rail) :is(button,summary,input){background:transparent;box-shadow:none}
+body.ar:has(#me:not([hidden])) :is(button.primary){color:var(--bright);border-color:var(--accent)}
+body.ar:has(#me:not([hidden])) :is(header,footer,#rail,.win){color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 10px #000}
+body.ar:has(#me:not([hidden])) .win :is(small,span,.hint,th,label),body.ar:has(#me:not([hidden])) #rail button,body.ar:has(#me:not([hidden])) header :is(button,summary){color:#fff}
+body.ar:has(#me:not([hidden])) ::placeholder{color:#e4ece7}
+body.ar:has(#me:not([hidden])) .win :is(canvas.page,iframe,img){opacity:.45}
+body.ar:has(#me:not([hidden])) #orb{opacity:.3}
+body.ar:has(#me:not([hidden])) details>div{background:rgba(4,9,7,.6)}
+body.ar:has(#me:not([hidden])) :is(.win,#rail,#cmd,#gest){border-width:1px;border-color:rgba(179,240,205,.5)}
+body.ar:has(#me:not([hidden])) .win.held{border:2px solid #fff;box-shadow:none}
+body.ar:has(#me:not([hidden])){background:transparent}
+body.ar:has(#me:not([hidden])) #home{background:none}
+#skel{position:fixed;inset:0;width:100%;height:100%;z-index:1500;pointer-events:none}
+#chip{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:10002;min-height:0;padding:5px 16px;border-radius:99px;font-size:13px;background:#0c1311d9;border-color:var(--warn);white-space:nowrap}
+#chip.on{border-color:var(--accent);color:var(--bright)}#chip::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff6b6b;margin-right:8px}
+body.ar #home{top:96px}
+#diag{position:fixed;right:10px;top:104px;z-index:10002;margin:0;max-width:340px;white-space:pre-wrap;font:12px/1.5 ui-monospace,Consolas,monospace;background:#06100cd9;border:1px solid var(--line);border-radius:8px;padding:10px;pointer-events:none}
+#cal{position:fixed;inset:0;z-index:10500;display:grid;place-items:center;background:#000b}.sheet{width:min(460px,92vw);max-height:92vh;overflow:auto;background:var(--s1);border:1px solid var(--control);border-radius:14px;padding:22px}
+#cal h3{font-size:28px}#cal-body{display:flex;flex-direction:column;gap:12px;margin-bottom:18px;white-space:pre-line}#cal-body p{margin:0}#cal-body label{display:flex;flex-direction:column;gap:4px}
+.mirror{width:100%;transform:scaleX(-1);border-radius:10px;background:#000}
+.group{font:400 21px var(--serif);border-top:1px solid var(--line);padding-top:10px;margin-top:6px}label.check{display:flex;gap:8px;align-items:center;color:var(--text)!important}label.check input{min-height:0}
+.tk-hover{outline:2px solid var(--bright)!important;outline-offset:2px}
+.cursor.lost{border-style:dashed;border-color:var(--warn);opacity:.6;box-shadow:none}
+.cursor::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(var(--bright) var(--hold,0deg),transparent 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 0)}
+body.ar:has(#me:not([hidden])) .win .view{opacity:var(--vid,.3);background:none}body.ar:has(#me:not([hidden])) .win .view :is(canvas.page,iframe){opacity:1;background:transparent}
+body.ar #gest{display:none}
+#month{flex:0 0 220px}label[for=month]{align-self:center}#csv{margin-left:auto}
+#rev{white-space:pre-line}#refl{width:100%}#m-review .box{max-width:760px}
+@media(prefers-reduced-motion:reduce){.mod{animation:none!important}#ink{transition:none}}
+#chatclear{align-self:flex-end}#chat .msg{max-width:72ch;margin:0 0 14px;padding:12px 16px;border-radius:12px;background:rgba(122,214,164,.06);white-space:pre-wrap;overflow-wrap:anywhere}#chat .msg b{display:block;font-size:12px;opacity:.65;margin-bottom:2px}#chat .msg p{margin:0 0 8px}#chat .msg.you{margin-left:auto;background:rgba(122,214,164,.16)}#chat .msg.bad{border:1px solid #c9785f}#chat .msg.wait{opacity:.6;font-style:italic}#chat .copy{font-size:12px;padding:4px 10px;min-height:0}
+aside>.panel{position:relative}aside>.panel>b{display:block;padding-right:30px}aside>.panel .x{display:block;position:absolute;top:8px;right:8px;padding:0 8px;min-height:28px}.wxrow{display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:8px 0;border-bottom:1px solid rgba(122,214,164,.12)}.wxrow:last-child{border:0}.wxrow small{grid-column:1/-1;opacity:.7}.wxt{font-size:1.25em}
+body.ar .win:has(#wx){overflow:auto}
+.view.web .pane.loading::before{content:"";position:absolute;top:0;left:0;height:3px;width:30%;background:#7ad6a4;z-index:2;animation:loadbar 1.1s ease-in-out infinite}@keyframes loadbar{from{left:0}50%{left:70%}to{left:0}}@media(prefers-reduced-motion:reduce){.view.web .pane.loading::before{animation:none;width:100%}}
+#guide-btn{position:fixed;left:calc(50% + 232px);top:64px;z-index:10002;min-height:0;padding:5px 14px;border-radius:99px;font-size:13px;background:#0c1311d9}#guide{position:fixed;right:20px;top:104px;width:min(380px,92vw);max-height:calc(100vh - 220px);overflow:auto;z-index:10003;background:#0c1311f2;border:1px solid var(--control);border-radius:14px;padding:14px 18px}#guide[hidden]{display:none}#guide h3{margin:0;flex:1}#guide-list div{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}#guide-list b{font-weight:600}#guide-list span{opacity:.75}
+.keys{margin:0;font-size:13px}.keys dt{font-weight:600;margin-top:8px}.keys dd{margin:0;opacity:.72}@media(max-width:600px){header{padding:4px 8px;gap:2px}header>button,summary{padding:5px 6px;font-size:13px}body:not(.ar) #greet{font-size:34px}body:not(.busy):not(.ar) #orb{width:190px}}
+#due{position:fixed;right:20px;bottom:110px;z-index:10004;width:min(400px,92vw);max-height:50vh;overflow:auto;background:#0c1311f5;border:1px solid #7ad6a4;border-radius:14px;padding:6px 16px}#due[hidden]{display:none}#due div{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}#due div:last-child{border:0}#due b{flex:1 1 60%}#due span{opacity:.7}#due button{min-height:0;padding:5px 12px;font-size:13px}
+/* A pasted link or other very long word wraps instead of pushing the buttons off screen. */
+.item>span,.order .grow,#next .grow,#rev,#log,#due b,.msg p,.tbl td,.tbl td button{overflow-wrap:anywhere;min-width:0}.tbl td button{white-space:normal;text-align:left}
+.tbl td>span{white-space:nowrap}
+#records td:not(:nth-child(2)),#records td:not(:nth-child(2)) button,#leads td:last-child,#leads td:last-child button{white-space:nowrap;overflow-wrap:normal}
+/* The settings menu opens over other screens, so it sits above the command bar and keeps a dark tint while tracking. */
+body.ar header{z-index:10005}
+body.ar:has(#me:not([hidden])) #settings>div{background:rgba(5,12,10,.93)}
+.item.edit input{flex:0 1 auto}.item.edit input[type=text]{flex:1 1 200px}
+/* Everything still scrolls by wheel, touchpad, keys and hand; the bars are just not drawn. */
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+</style></head><body>
+<canvas id="sky" aria-hidden="true"></canvas><canvas id="skel" aria-hidden="true"></canvas><button id="chip" type="button" hidden></button><button id="guide-btn" type="button" hidden>Gestures</button><div id="due" role="alert" hidden></div><div id="guide" role="dialog" aria-label="Gesture guide" hidden><div class="row head"><h3>Gestures</h3><button id="guide-close" type="button">Close</button></div><div id="guide-list"></div></div><pre id="diag" hidden></pre>
+<div id="cal" role="dialog" aria-modal="true" aria-label="Tracking setup" hidden><div class="sheet"><h3 id="cal-title"></h3><div id="cal-body"></div><div class="row"><button id="cal-skip">Skip setup</button><span class="spacer"></span><button id="cal-back">Back</button><button id="cal-next" class="primary">Next</button></div></div></div>
+<header><h1><img src="icon.png" alt="" width="30" height="30">Sterling</h1>
+<span class="spacer"></span>
+<button id="desk">Desk</button><button id="mic">Talk</button><button id="ears">Listening: off</button><button id="trk">Tracking: off</button>
+<details id="settings"><summary>Settings</summary><div><label for="model">Which AI answers</label><select id="model"><option value="claude">Claude</option><option value="chatgpt">ChatGPT</option></select><label for="speed">Claude answers</label><select id="speed"><option value="auto">Quick for short questions</option><option value="quick">Always quick</option><option value="smart">Always smartest</option></select><button data-login="claude">Connect Claude</button><button data-login="chatgpt">Connect ChatGPT</button><label for="voice">Voice</label><select id="voice"></select><label for="rate">Speaking speed</label><input id="rate" type="range" min="0.8" max="1.3" step="0.02"><label for="pitch">Voice depth</label><input id="pitch" type="range" min="0.7" max="1.2" step="0.02" dir="rtl"><button id="try">Test voice</button><b class="group">Hand tracking</b><button id="cal-open">Set up tracking</button>
+<label for="p-select">Click with</label><select id="p-select" data-prof="select"><option value="pinch">Quick pinch</option><option value="dwell">Pinch, or point and hold still</option></select>
+<label for="p-scroll">Scroll with</label><select id="p-scroll" data-prof="scroll"><option value="two">Two fingers up</option><option value="off">Pinch and drag only</option></select>
+<label for="p-toggle">Turn gestures on with</label><select id="p-toggle" data-prof="toggle"><option value="palm">Open palm, or button and keys</option><option value="off">Button and keys only</option></select>
+<label for="p-resize">Fist then open hand</label><select id="p-resize" data-prof="resize"><option value="fist">Resizes a screen</option><option value="off">Does nothing</option></select>
+<label class="check"><input type="checkbox" data-prof="startActive">Gestures on as soon as tracking starts</label>
+<label class="check"><input type="checkbox" data-prof="bodyGestures">Arm gestures</label>
+<label class="check"><input type="checkbox" data-prof="preview">Show camera picture</label>
+<label class="check"><input type="checkbox" data-prof="handSkeleton">Show hand joints</label>
+<label class="check"><input type="checkbox" data-prof="bodySkeleton">Show body joints</label>
+<label class="check"><input type="checkbox" data-prof="diagnostics">Show measurements</label>
+<label for="p-vid">Video and web strength while tracking (lower shows more of you)</label><input id="p-vid" type="range" min="0.1" max="0.9" step="0.05" data-prof="videoStrength">
+<button id="cal-report">Save a 10 second report</button><label for="theme">Theme</label><select id="theme"><option value="">Forest</option><option value="blue">Sterling Blue</option></select><b class="group">Keyboard</b><dl class="keys"><dt>Ctrl + K</dt><dd>Jump to the command bar</dd><dt>1 to 8</dt><dd>Command, Today, Meridian, Money, Review, Agents, Chat, Memory</dd><dt>Esc</dt><dd>Stop him speaking, go back, close this menu, or pause gestures</dd><dt>Ctrl + Shift + G</dt><dd>Gestures on or off while tracking</dd></dl></div></details><span id="clock"></span></header>
+<main><nav id="rail" aria-label="Main"><i id="ink" aria-hidden="true"></i><button data-home title="Command"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg><span>Command</span></button><button data-open="today" title="Today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Today</span></button><button data-open="meridian" title="Meridian"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg><span>Meridian</span></button><button data-open="money" title="Money"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 7a4 4 0 0 0-8 1v12M6 12h8M6 20h12"/></svg><span>Money</span></button><button data-open="review" title="Review"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg><span>Review</span></button><button data-open="agents" title="Agents"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M16 6a3.5 3.5 0 0 1 0 6.5M18 15a6 6 0 0 1 3 5"/></svg><span>Agents</span></button><button data-open="chat" title="Chat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/></svg><span>Chat</span></button><button data-open="memory" title="Memory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v17l-5-4-5 4z"/></svg><span>Memory</span></button><hr><button data-toggle="weather" title="Weather"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 2A3 3 0 0 0 7 18z"/></svg><span>Weather</span></button><button data-toggle="notes" title="Notes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-5L16 4l4 4L10 18z"/></svg><span>Notes</span></button></nav><div id="home"><div id="date"></div><div id="greet"></div><div id="context"></div><canvas id="orb" width="640" height="640" aria-hidden="true"></canvas><div id="state" role="status">Ready</div><div id="cards"></div></div>
+<div id="mods"><section class="panel mod" id="m-chat" hidden><b>Conversation</b><button id="chatclear" hidden>Clear conversation</button><div id="chat" class="scroll"></div></section>
+<section class="panel mod" id="m-today" hidden><b>Today</b><div class="cols"><div class="col main">
+<div class="box"><h3>Today's orders</h3><div id="orders"></div><div id="undo" role="status"></div></div>
+<div class="box"><h3>Plan</h3><form id="add" class="row"><input id="t" placeholder="Task" aria-label="Task" required><input id="d" type="date" aria-label="Date" required><input id="tm" type="time" aria-label="Time"><input id="du" type="number" min="5" value="30" title="Minutes" aria-label="Minutes"><button class="primary">Add task</button></form><div id="tasks"></div></div></div>
+<div class="col side"><div class="box"><h3>Next commitment</h3><div id="next"></div></div>
+<div class="box"><h3>Focus</h3><div id="ftime">30:00</div><div id="ftask">No block running</div><progress id="fbar" max="1" value="0"></progress><div class="row"><button id="fgo" class="primary">Start 30 minutes</button><button id="fend" hidden>Finish</button></div></div>
+<div class="box"><h3>Status</h3><div id="snap"></div></div></div></div></section>
+<section class="panel mod" id="m-meridian" hidden><b>Meridian Studio</b><div class="scroll plain"><div class="stats" id="mstats"></div>
+<form id="lead" class="row"><input id="lb" placeholder="Business" aria-label="Business" required><input id="lc" placeholder="Contact" aria-label="Contact"><input id="ln" placeholder="Next action" aria-label="Next action"><input id="lf" type="date" title="Follow up on" aria-label="Follow up on"><button class="primary">Add lead</button></form>
+<div id="leads"></div><div class="box" id="detail" hidden><div class="row head"><h3 id="dname"></h3><button id="dclose">Close</button></div><div class="row"><input id="dcontact" placeholder="Contact" aria-label="Contact"><input id="dnext" placeholder="Next action" aria-label="Next action"><input id="dfollow" type="date" title="Follow up on" aria-label="Follow up on"></div><textarea id="dnotes" rows="5" aria-label="Lead notes" placeholder="Notes, offers and drafts. Nothing here is sent."></textarea></div></div></section>
+<section class="panel mod" id="m-money" hidden><b>Money</b><div class="scroll plain"><div class="row"><label for="month">Month</label><input id="month" type="month"><button id="csv" type="button">Export spreadsheet</button></div><div class="stats" id="cstats"></div>
+<form id="money" class="row"><select id="ck" aria-label="Type"><option value="in">Income received</option><option value="out">Expense</option></select><input id="cw" placeholder="What for" aria-label="What for" required><input id="ca" type="number" min="0.01" step="0.01" placeholder="Amount £" aria-label="Amount in pounds" required><input id="cd" type="date" aria-label="Date" required><button class="primary">Add record</button></form>
+<div id="records"></div><p class="hint">Only what you record here is counted. Cash balance is not tracked.</p></div></section>
+<section class="panel mod" id="m-paper" hidden><b id="ptitle">Document</b><div class="scroll plain"><div class="acts" id="pacts"></div><div id="ptext">Nothing written yet. Start a job on the Agents screen.</div></div></section>
+<section class="panel mod" id="m-agents" hidden><b>Agents</b><div class="scroll plain"><p class="hint">Say "ask Atlas" and your question, or choose who answers. Say "ask the team" to have two specialists answer and Sterling check them (three answers, so it takes longer and uses more of your allowance). Say "check that" for a second opinion on the last answer. For a bigger piece of work, start a job: the team plans it, passes it along, checks it and gives you the finished thing while you carry on.</p><div class="row" id="jobnew"><input id="jobgoal" aria-label="A job for the team" placeholder="Give the team a job, e.g. write a one-page offer for local salons"><button id="jobgo" type="button" class="primary">Start job</button></div><div id="jobs" aria-live="polite"></div><div id="board"></div></div></section>
+<section class="panel mod" id="m-review" hidden><b>Daily review</b><div class="scroll plain"><div id="rev"></div><div class="box" id="carrybox"><h3>Still open</h3><div id="carry"></div></div><div class="box"><h3>Tomorrow's orders</h3><div id="tmrlist"></div><form id="tmr" class="row"><input id="tmrt" placeholder="A priority for tomorrow" aria-label="A priority for tomorrow" required><button>Add</button></form></div><div class="box"><h3>Your note for today</h3><textarea id="refl" rows="3" placeholder="What won, what was missed, why? Saved for today."></textarea></div><div class="box" id="pastbox"><h3>Earlier notes</h3><div id="past"></div></div></div></section>
+<section class="panel mod" id="m-memory" hidden><b>Memory</b><div class="row"><input id="mn" placeholder="New memory"><button id="ma">Add</button><input id="mq" type="search" placeholder="Search" aria-label="Search memories"><button id="ex">Export backup</button><label class="btn">Import<input id="im" type="file" accept=".json" hidden></label></div><div id="mundo" role="status"></div><div id="mem" class="scroll"></div></section>
+<section id="m-cameras" class="mod" hidden><div id="wall"></div></section></div>
+<aside><div class="panel" id="me" hidden><b>Your camera</b><div id="stage"><video id="cam" muted playsinline></video><canvas id="draw"></canvas></div><div id="gest">Step back so your whole body is in view</div></div><div class="panel" hidden><b>Weather and local time</b><div id="wx">Loading...</div></div>
+<div class="panel" style="flex:1" hidden><b>Notes</b><textarea id="notes" placeholder="Type here, or say: note ..."></textarea></div></aside></main>
+<footer><div id="tips"><button data-say="show today">Open today</button><button data-say="plan my evening">Plan my evening</button><button data-say="show review">Start review</button></div><div id="log" role="status"></div>
+<form id="cmd"><input id="q" aria-label="Command" placeholder="Ask Sterling or give an order…" autocomplete="off"><button class="primary">Send</button></form></footer>
+<script>
+const places=[["Singapore",1.29,103.85,"Asia/Singapore"],["London",51.51,-0.13,"Europe/London"],["Tokyo",35.68,139.69,"Asia/Tokyo"],["New York",40.71,-74.01,"America/New_York"]];
+const $=s=>document.querySelector(s);
+const get=k=>{try{return localStorage.getItem(k)||""}catch(e){return ""}};
+const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function state(n){let k=n.toLowerCase();
+  if(k==="idle"){let ears=false,talk=false;try{ears=listening;talk=talkMode}catch(e){}
+    k=talk&&live?"listening":ears?"wake":navigator.onLine?"ready":"offline"}
+  document.body.dataset.s=k;$("#state").textContent={ready:"Ready",wake:"Wake word on",listening:"Listening",processing:"Thinking",speaking:"Speaking",error:"Needs attention",offline:"Offline"}[k]||n}
+let talking=false,quietUntil=0,voice=null,live=null;
+// The closest thing to Jarvis on offer: a natural British male voice, if this browser has one.
+function pickVoice(){const all=speechSynthesis.getVoices(),want=get("voice"),gb=all.filter(v=>v.lang==="en-GB"),names=["Ryan","Thomas","George","UK English Male"];
+  const best=list=>names.map(n=>list.find(v=>v.name.includes(n))).find(Boolean);
+  return all.find(v=>v.name===want)||best(gb.filter(v=>v.name.includes("Natural")))||best(gb)||gb[0]||null}
+function listVoices(){const box=$("#voice");if(!box)return;box.textContent="";
+  for(const v of speechSynthesis.getVoices().filter(v=>v.lang.startsWith("en"))){const o=document.createElement("option");o.value=v.name;o.textContent=v.name.replace("Microsoft ","");box.appendChild(o)}
+  box.value=pickVoice()?.name||""}
+// "more" adds to what is already being said instead of starting again.
+function say(t,more){if(more)window.lastSaid+=String(t);else{$("#log").textContent=String(t).length>220?String(t).slice(0,200).replace(/\s+\S*$/,"")+"\u2026":t;window.lastSaid=String(t);speechSynthesis.cancel();window.sayId=(window.sayId||0)+1;window.sayUntil=0}live?.abort();
+  if(get("muted")){talking=false;state("Idle");return}
+  const mine=window.sayId;
+  // Links and symbols are not read out, and long answers go a sentence at a time so they are not cut off.
+  const clean=String(t).replace(/https?:\/\/\S+/g,"the link").replace(/[*_#`>]+/g," ");
+  const parts=(clean.match(/[^.!?\n]+(?:[.!?]+(?=\s|$)|[.!?]+|\n|$)/g)||[clean]).reduce((out,x)=>{if(out.length&&(out[out.length-1]+x).length<180)out[out.length-1]+=x;else out.push(x);return out},[]);
+  const tone=(typeof AGENTS==="object"&&AGENTS[agent]?.[2])||0;
+  const list=parts.map(x=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang="en-GB";u.pitch=Math.max(.5,(+get("pitch")||.96)+tone);u.rate=+get("rate")||1.04;u.onboundary=()=>window.sterlingBeat?.();return u});
+  const last=voice=list[list.length-1];talking=true;state("Speaking");
+  const end=()=>{if(voice!==last)return;voice=null;talking=false;live?.abort();quietUntil=Date.now()+250;state("Idle")};
+  last.onend=last.onerror=end;window.sayUntil=Math.max(window.sayUntil||0,Date.now())+clean.length*90;setTimeout(end,3600+window.sayUntil-Date.now());
+  let gone=false;const go=()=>{if(gone||mine!==window.sayId)return;gone=true;const v=pickVoice();list.forEach(u=>{if(v)u.voice=v;speechSynthesis.speak(u)})};
+  if(speechSynthesis.getVoices().length)return go();
+  speechSynthesis.addEventListener("voiceschanged",go,{once:true});setTimeout(go,600)}
+// Live feeds: four screens filled on request with public live streams found on YouTube.
+const feeds=[0,1,2,3].map(()=>{const c=document.createElement("div");c.className="cam";c.hidden=true;
+  c.innerHTML='<b></b><div class="view"></div><div class="row"><button type="button">Next stream</button><button type="button" class="yt" hidden>Back to YouTube</button></div>';
+  c.querySelector(".row button").onclick=()=>nextStream(c);
+  c.querySelector(".yt").onclick=()=>{c.results=[{title:"YouTube",url:c.dataset.from,web:true}];c.at=0;c.dataset.kind="web";play(c)};$("#wall").appendChild(c);
+  // A closed feed stops playing.
+  new MutationObserver(()=>{if(c.hidden){closeWeb(c);c.querySelector(".view").textContent="";c.dataset.q=""}}).observe(c,{attributes:true,attributeFilter:["hidden"]});
+  return c});
+let lastFeed=null,feedCount=0;
+function play(c){const v=c.results[c.at];c.querySelector("b").textContent=v.title;closeWeb(c);const view=c.querySelector(".view");view.textContent="";view.classList.toggle("web",!!v.web);
+  const back=!v.web&&!!v.back;c.querySelector(".yt").hidden=!back;c.querySelector(".row button").hidden=c.results.length<2;
+  c.querySelector(".row").hidden=c.results.length<2&&!back;if(v.web)return browser(c,view,v.url);
+  const f=document.createElement("iframe");f.src=v.url||"https://www.youtube.com/embed/"+v.id+"?autoplay=1&enablejsapi=1&mute="+(c.dataset.kind==="live"?1:0);if(c.dataset.kind==="live")f.dataset.muted="1";f.allow="autoplay; encrypted-media; fullscreen";f.referrerPolicy="strict-origin-when-cross-origin";view.appendChild(f)}
+function nextStream(c=lastFeed){if(!c||c.hidden||!c.results||c.results.length<2)return say("There is nothing else to switch to, sir.");c.at=(c.at+1)%c.results.length;play(c)}
+// A real Edge runs out of sight; its picture is shown here and clicks and keys are passed back to it.
+let lastWeb=null;
+const KEYS={Enter:13,Backspace:8,Tab:9,Delete:46,ArrowLeft:37,ArrowUp:38,ArrowRight:39,ArrowDown:40,Home:36,End:35,PageUp:33,PageDown:34};
+function closeWeb(c){const w=c.web;if(!w)return;c.web=null;w.watch.disconnect();w.send("Page.close");setTimeout(()=>w.sock?.close(),300);if(lastWeb===c)lastWeb=null}
+async function browser(c,view,url){
+  const bar=document.createElement("div"),pane=document.createElement("div"),canvas=document.createElement("canvas"),address=document.createElement("input");
+  bar.className="bar";pane.className="pane";canvas.tabIndex=0;canvas.className="page";address.value=url;address.setAttribute("aria-label","Address");
+  const w=c.web={sock:null,id:0,waiting:new Map(),width:1100,height:700,canvas,
+    send(method,params={}){if(this.sock?.readyState!==1)return Promise.resolve();const id=++this.id;this.sock.send(JSON.stringify({id,method,params}));return new Promise(done=>this.waiting.set(id,done))},
+    go(to){pane.classList.add("loading");to=to.trim();if(!/^https?:\/\//i.test(to))to=/^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(to)?"https://"+to:"https://www.google.com/search?q="+encodeURIComponent(to);address.value=to;this.send("Page.navigate",{url:to})},
+    async history(d){const h=await this.send("Page.getNavigationHistory"),e=h?.entries[h.currentIndex+d];if(e)this.send("Page.navigateToHistoryEntry",{entryId:e.id})},
+    mouse(type,x,y,extra){return this.send("Input.dispatchMouseEvent",{type,x,y,...extra})},
+    async click(px,py){const r=canvas.getBoundingClientRect(),x=(px-r.left)/r.width*this.width,y=(py-r.top)/r.height*this.height;lastWeb=c;
+      await this.mouse("mouseMoved",x,y);await this.mouse("mousePressed",x,y,{button:"left",clickCount:1});await this.mouse("mouseReleased",x,y,{button:"left",clickCount:1})},
+    scroll(dy){this.mouse("mouseWheel",this.width/2,this.height/2,{deltaX:0,deltaY:dy})},
+    key(key){const code=KEYS[key];if(!code)return;const base={key,code:key,windowsVirtualKeyCode:code};
+      this.send("Input.dispatchKeyEvent",{type:key==="Enter"?"keyDown":"rawKeyDown",...base,...(key==="Enter"?{text:"\r"}:{})});this.send("Input.dispatchKeyEvent",{type:"keyUp",...base})},
+    type(text){this.send("Input.insertText",{text})},
+    async run(expression){return(await this.send("Runtime.evaluate",{expression,returnByValue:true}))?.result?.value}};
+  for(const[label,title,act]of[["\u2039","Back",()=>w.history(-1)],["\u203a","Forward",()=>w.history(1)],["\u21bb","Reload",()=>w.send("Page.reload")]]){
+    const b=document.createElement("button");b.type="button";b.textContent=label;b.title=title;b.onclick=act;bar.appendChild(b)}
+  bar.appendChild(address);
+  // Some sites refuse the hidden browser: this hands the page to your own.
+  const out=document.createElement("button");out.type="button";out.textContent="Open outside";out.title="Open this page in your own browser";out.onclick=()=>browse(outsideRequest(address.value),"that page");bar.appendChild(out);
+  pane.appendChild(canvas);view.append(bar,pane);
+  address.onkeydown=e=>{if(e.key==="Enter")w.go(address.value)};
+  canvas.onclick=e=>{canvas.focus();w.click(e.clientX,e.clientY)};
+  canvas.addEventListener("wheel",e=>{e.preventDefault();w.scroll(e.deltaY)},{passive:false});
+  canvas.onkeydown=e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.key.length===1){e.preventDefault();w.type(e.key)}else if(KEYS[e.key]){e.preventDefault();w.key(e.key)}};
+  canvas.onpaste=e=>w.type(e.clipboardData.getData("text"));
+  // The page is laid out at least 900 wide, then shrunk or grown to fit the screen it is on.
+  const fit=()=>{const r=pane.getBoundingClientRect();if(r.width<10||r.height<10)return;
+    w.width=Math.round(Math.max(r.width,720));w.height=Math.round(w.width*r.height/r.width);
+    w.send("Emulation.setDeviceMetricsOverride",{width:w.width,height:w.height,deviceScaleFactor:1,mobile:false})};
+  w.watch=new ResizeObserver(()=>{clearTimeout(w.later);w.later=setTimeout(fit,150)});w.watch.observe(pane);lastWeb=c;
+  const failed=()=>{if(c.web===w){view.textContent="The browser inside Sterling did not start. Say \u201copen "+c.dataset.q+" in my browser\u201d instead.";c.web=null}};
+  try{const r=await fetch("/browser",{method:"POST",headers:{"X-Sterling":window.TOKEN||""}});if(!r.ok)throw new Error();const {ws}=await r.json();
+    if(c.web!==w)return;const sock=w.sock=new WebSocket(ws),picture=new Image();
+    picture.onload=()=>{canvas.width=picture.width;canvas.height=picture.height;canvas.getContext("2d").drawImage(picture,0,0)};
+    sock.onerror=failed;
+    sock.onopen=async()=>{await w.send("Page.enable");await w.send("Page.setDownloadBehavior",{behavior:"deny"});fit();w.go(url);
+      w.send("Page.startScreencast",{format:"jpeg",quality:70,everyNthFrame:1})};
+    sock.onmessage=e=>{const m=JSON.parse(e.data);
+      if(m.id){w.waiting.get(m.id)?.(m.result);w.waiting.delete(m.id)}
+      else if(m.method==="Page.screencastFrame"){picture.src="data:image/jpeg;base64,"+m.params.data;w.send("Page.screencastFrameAck",{sessionId:m.params.sessionId})}
+      else if(m.method==="Page.frameNavigated"&&!m.params.frame.parentId){if(watching(c,m.params.frame.url))return;if(document.activeElement!==address)address.value=m.params.frame.url;setTimeout(()=>w.run("document.title").then(t=>{if(t)c.querySelector("b").textContent=t}),700)}
+      else if(m.method==="Page.navigatedWithinDocument")watching(c,m.params.url);
+      else if(m.method==="Page.frameStartedLoading")pane.classList.add("loading");
+      else if(m.method==="Page.frameStoppedLoading")pane.classList.remove("loading");
+      else if(m.method==="Page.loadEventFired"){pane.classList.remove("loading");w.run("document.title").then(t=>{if(t)c.querySelector("b").textContent=t})}
+      else if(m.method==="Page.windowOpen"){w.go(m.params.url)}
+      else if(m.method==="Page.javascriptDialogOpening"){w.send("Page.handleJavaScriptDialog",{accept:false})}}}
+  catch(e){failed()}}
+function watching(c,url){const id=url.match(/^https:\/\/(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/)([\w-]{11})/)?.[1];if(!id)return false;
+  c.dataset.from="https://www.youtube.com";c.dataset.kind="video";c.results=[{id,title:"YouTube",back:true}];c.at=0;play(c);say("Playing it, sir. Pinch the video to pause.");return true}
+// Only the forms the launcher already accepts: a search, or an https address without extras.
+function outsideRequest(url){let u;try{u=new URL(url)}catch(e){return"url:"+url}
+  if(/(^|\.)google\.[a-z.]+$/.test(u.hostname)&&u.pathname==="/search")return"search:google:"+(u.searchParams.get("q")||"").slice(0,200);
+  if(/(^|\.)youtube\.com$/.test(u.hostname)&&u.pathname==="/results")return"search:youtube:"+(u.searchParams.get("search_query")||"").slice(0,200);
+  return"url:"+u.hostname+(u.pathname==="/"?"":u.pathname)}
+function openWeb(url,name){showScreen(name,"web",[{title:name,url,web:true}]);
+  if(document.body.classList.contains("ar")){const c=lastFeed;setBox(c,innerWidth*.22,innerHeight*.14,innerWidth*.56,innerHeight*.66);remember(c)}
+  say("Opening "+name+", sir.")}
+// "click sign in", "type hello", "scroll down" act on the browser screen last used.
+function browserCommand(l){let m;l=l.replace(/\b(please|can you|could you)\b/g,"").replace(/\s+/g," ").trim();
+  const c=lastWeb&&!lastWeb.hidden&&lastWeb.web?lastWeb:feeds.find(f=>!f.hidden&&f.web);if(!c)return false;const w=c.web;
+  if(m=l.match(/^scroll (?:the page )?(down|up)( a lot)?$/))return w.scroll((m[1]==="down"?1:-1)*(m[2]?1800:600)),true;
+  if(/^(go )?back( a page)?$/.test(l)&&l!=="back")return w.history(-1),true;
+  if(/^go forward$/.test(l))return w.history(1),true;
+  if(/^(reload|refresh)( the page)?$/.test(l))return w.send("Page.reload"),true;
+  if(/^press (enter|return)$/.test(l))return w.key("Enter"),true;
+  if(m=l.match(/^type (.+)$/))return w.type(m[1]),true;
+  if(m=l.match(/^(?:click|tap|select)(?: on)?(?: the)? (.+?)(?: button| link| box| bar| field)?$/)){
+    w.run("("+clickByWords+")("+JSON.stringify(m[1])+")").then(ok=>say(ok?"Done, sir.":"I cannot see "+m[1]+" on that page."));return true}
+  return false}
+function clickByWords(words){const all=[...document.querySelectorAll("a,button,input,textarea,select,summary,[role=button],[role=link],[onclick]")].filter(e=>e.getClientRects().length);
+  const label=e=>(e.innerText||e.value||e.placeholder||e.getAttribute("aria-label")||e.title||e.type||"").trim().toLowerCase();
+  // "the first result", "the second video": count the headline links, not menus.
+  const nth=words.match(/^(first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th|top) (result|video|link|one|article)s?$/);let hit;
+  if(nth){const i={first:0,"1st":0,top:0,second:1,"2nd":1,third:2,"3rd":2,fourth:3,"4th":3,fifth:4,"5th":4}[nth[1]];
+    let list=[...document.querySelectorAll("a#video-title,a#video-title-link,a:has(h3),h2 a,h3 a")];
+    if(!list.length||nth[2]==="link")list=[...document.querySelectorAll("a[href]")].filter(e=>!e.closest("nav,header,footer")&&(e.innerText||"").trim().length>3);
+    hit=list.filter(e=>e.getClientRects().length)[i]}
+  else hit=all.find(e=>label(e)===words)||all.find(e=>label(e).includes(words));
+  if(!hit)return false;
+  hit.scrollIntoView({block:"center"});hit.focus();hit.click();return true}
+// Puts results on a free screen, or replaces the oldest.
+function showScreen(what,kind,results){
+  const c=feeds.find(f=>f.dataset.q===what&&f.dataset.kind===kind)||feeds.find(f=>f.hidden)||feeds.reduce((x,y)=>+x.dataset.n<+y.dataset.n?x:y);
+  c.results=results;c.at=0;c.dataset.q=what;c.dataset.kind=kind;c.dataset.n=++feedCount;c.hidden=false;lastFeed=c;play(c);
+  $("#m-cameras").hidden=false;
+  if(document.body.classList.contains("ar"))arShow("cam"+feeds.indexOf(c));else open_("cameras")}
+async function liveFeed(what,kind="live"){what=what.trim();
+  $("#log").textContent=(kind==="live"?"Looking for a live camera of ":"Looking for a video of ")+what+"...";
+  try{const r=await fetch(kind==="live"?"/live":"/video",{method:"POST",headers:{"X-Sterling":window.TOKEN||""},body:what});
+    if(r.status===404)return say("I could not find "+(kind==="live"?"a live stream":"a video")+" of "+what+", sir.");
+    if(!r.ok)throw new Error();showScreen(what,kind,await r.json());say(kind==="live"?"Live feed up, sir.":"Playing it now, sir.")}
+  catch(e){say("The search did not work. Close Sterling and start it again.")}}
+// Maps and Wikipedia allow themselves to be shown inside other pages, so they get a screen.
+function embedCommand(l){let m;l=l.replace(/\b(please|can you|could you)\b/g,"").replace(/\s+/g," ").trim();
+  const verb="(?:(?:show|pull up|bring up|open|put up|find|get|give)(?: me)?(?: up)? )?(?:a |an |the )?";
+  if((m=l.match(new RegExp("^"+verb+"map of (.+)$")))||(m=l.match(/^(?:show|pull up|bring up)(?: me)? (.+?) on (?:a |the )?map$/)))
+    return showScreen(m[1],"map",[{title:"Map: "+m[1],url:"https://maps.google.com/maps?output=embed&q="+encodeURIComponent(m[1])}]),say("Map up, sir."),true;
+  if((m=l.match(new RegExp("^"+verb+"wikipedia(?: page)?(?: on| for| about)? (.+)$")))||(m=l.match(/^(?:show|look up|search)(?: me)? (.+?) on wikipedia$/)))
+    return showScreen(m[1],"wiki",[{title:"Wikipedia: "+m[1],url:"https://en.m.wikipedia.org/w/index.php?search="+encodeURIComponent(m[1])}]),say("Here it is, sir."),true;
+  if(m=l.match(/^(?:play|put on|watch)(?: me)? (.+?)(?: on youtube)?$/))return liveFeed(m[1].replace(/^(a|the|some) /,""),"video"),true;
+  return false}
+// "show me a live camera of X", "pull up X live", "live footage of X"
+function liveCommand(l){
+  l=l.replace(/\b(please|can you|could you)\b/g,"").replace(/\s+/g," ").trim();
+  if(/^(next|another|change)( the)?( live)?( stream| camera| feed| one)$/.test(l))return nextStream(),true;
+  const verb=/^(show|pull up|bring up|open|put up|find|get|give)( me)?( up)? /;
+  if(!(verb.test(l)||/^(a )?(live|footage)\b/.test(l))||!/\b(live|camera|cam|webcam|cctv|footage|feed|stream)\b/.test(l))return false;
+  const what=l.replace(verb,"").replace(/\b(live|cameras?|cams?|webcams?|cctv|footage|video|feed|stream)\b/g," ").replace(/\s+/g," ").trim()
+    .replace(/^((a|an|the|some|of|from|at|in|on|for) )+/,"").replace(/( (a|the|of|from|at|in|on))+$/,"");
+  if(!what||/^(a|an|the|some|my|of|me|all)$/.test(what))return false;
+  liveFeed(what);return true}
+$("#notes").value=get("notes");$("#notes").oninput=e=>put("notes",e.target.value);
+let temps={},sky={};
+const skyWord=c=>c===0?"Clear":c<3?"Partly cloudy":c===3?"Cloudy":c<50?"Fog":c<60?"Drizzle":c<70?"Rain":c<80?"Snow":c<85?"Showers":c<95?"Snow showers":"Thunderstorms";
+// Home first. Numbers only appear once the forecast service has actually answered.
+const HOMEFIRST=["London","Singapore","Tokyo","New York"];
+function drawWx(){const rows=HOMEFIRST.map(n=>{const tz=places.find(p=>p[0]===n)[3],s=sky[n],time=new Date().toLocaleTimeString("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit"});
+  return"<div class=wxrow><span><b>"+n+"</b> "+time+"</span><span class=wxt>"+(s?temps[n]+"&deg;C":"--")+"</span><small>"+(s?skyWord(s.code)+", high "+s.hi+"&deg; low "+s.lo+"&deg;, rain "+s.rain+"%, wind "+s.wind+" mph":s===null?"Forecast unavailable. Check your connection.":"Fetching the forecast...")+"</small></div>"}).join("");
+  if($("#wx").innerHTML!==rows)$("#wx").innerHTML=rows}
+function fetchWx(){places.forEach(async([n,a,o])=>{try{const r=await(await fetch("https://api.open-meteo.com/v1/forecast?latitude="+a+"&longitude="+o+"&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&wind_speed_unit=mph&forecast_days=2&timezone=auto")).json(),c=r.current,d=r.daily;
+  temps[n]=Math.round(c.temperature_2m);sky[n]={code:c.weather_code,wind:Math.round(c.wind_speed_10m),hi:Math.round(d.temperature_2m_max[0]),lo:Math.round(d.temperature_2m_min[0]),rain:d.precipitation_probability_max[0]??0,next:d.temperature_2m_max.length>1?{code:d.weather_code[1],hi:Math.round(d.temperature_2m_max[1]),lo:Math.round(d.temperature_2m_min[1]),rain:d.precipitation_probability_max[1]??0}:null}}catch(e){if(!sky[n])sky[n]=null}drawWx()})}
+function weatherLine(n,tomorrow){const s=sky[n];if(tomorrow){const t=s&&s.next;return t?"Tomorrow in "+n+": "+skyWord(t.code).toLowerCase()+", high of "+t.hi+", low of "+t.lo+". Chance of rain "+t.rain+" per cent.":"I have no forecast for tomorrow yet, sir."}return s?n+" is "+temps[n]+" degrees, "+skyWord(s.code).toLowerCase()+". High of "+s.hi+". Chance of rain "+s.rain+" per cent.":"I have no forecast for "+n+" yet, sir."}
+setInterval(()=>{$("#clock").textContent=new Date().toLocaleTimeString("en-GB");drawWx()},1000);fetchWx();setInterval(fetchWx,600000);
+// ---- The orb ----
+listVoices();speechSynthesis.onvoiceschanged=listVoices;
+$("#voice").onchange=e=>{put("voice",e.target.value);say("Good evening, sir. This is how I sound.")};
+$("#theme").value=document.documentElement.dataset.theme||"";
+function setTheme(t){document.documentElement.dataset.theme=t;put("theme",t);$("#theme").value=t}
+$("#theme").onchange=e=>setTheme(e.target.value);
+addEventListener("online",()=>state("Idle"));addEventListener("offline",()=>state("Idle"));
+// ---- Full-screen view: pinch to grab, two pinches to resize ----
+const wx=$("#wx").parentElement,notesBox=$("#notes").parentElement;
+const WINS={weather:wx,notes:notesBox,today:$("#m-today"),chat:$("#m-chat"),review:$("#m-review"),memory:$("#m-memory"),meridian:$("#m-meridian"),money:$("#m-money"),agents:$("#m-agents"),paper:$("#m-paper")};
+feeds.forEach((c,i)=>WINS["cam"+i]=c);
+// left, top, width, height as fractions of the screen: placed around you, middle left clear.
+const HOME={paper:[.24,.13,.52,.68],agents:[.24,.14,.52,.64],meridian:[.2,.14,.6,.62],money:[.22,.18,.56,.6],weather:[.07,.13,.22,.4],today:[.07,.56,.3,.33],notes:[.78,.13,.2,.3],chat:[.72,.46,.26,.4],review:[.3,.55,.4,.32],memory:[.3,.55,.4,.32],cam0:[.07,.13,.27,.34],cam1:[.71,.13,.27,.34],cam2:[.07,.52,.27,.34],cam3:[.71,.52,.27,.34]};
+let layout={};try{layout=JSON.parse(get("ar-layout"))||{}}catch(e){}
+let zTop=10;
+const front=w=>w.style.zIndex=++zTop;
+function place(key){const w=WINS[key],[l,t,wd,ht]=layout[key]||HOME[key];
+  // Starting places keep clear of the side menu; screens you have moved go exactly where you left them.
+  setBox(w,layout[key]?l*innerWidth:Math.max(l*innerWidth,100),t*innerHeight,wd*innerWidth,ht*innerHeight)}
+function setBox(w,x,y,wd,ht){
+  wd=Math.min(Math.max(wd,180),innerWidth);ht=Math.min(Math.max(ht,110),innerHeight);
+  x=Math.min(Math.max(x,60-wd),innerWidth-60);y=Math.min(Math.max(y,0),innerHeight-60);
+  const base=HOME[w.dataset.key][2]*innerWidth;
+  Object.assign(w.style,{left:x+"px",top:y+"px",width:wd+"px",height:ht+"px",fontSize:Math.min(Math.max(15*wd/base,13),30)+"px"})}
+function remember(w){const r=w.getBoundingClientRect();layout[w.dataset.key]=[r.left/innerWidth,r.top/innerHeight,r.width/innerWidth,r.height/innerHeight];put("ar-layout",JSON.stringify(layout))}
+for(const[key,w]of Object.entries(WINS)){w.dataset.key=key;const x=document.createElement("button");x.type="button";x.className="x";x.textContent="\u2715";x.title="Close";
+  x.onclick=()=>shut([w]);w.appendChild(x);
+  const small=document.createElement("button");small.type="button";small.className="x min";small.textContent="\u2013";small.title="Minimise";small.onclick=()=>minimise([w]);w.appendChild(small);
+  // Double-click the title to fill the screen, and again to go back.
+  w.addEventListener("dblclick",e=>{if(document.body.classList.contains("ar")&&e.target.closest("b")&&e.target.closest("b").parentElement===w)wasFull(w)?unsize(w):fill(w,FULL)})}
+let closed=null;
+// ---- Sizes and places ----
+// Parts of the usable area, as left, top, width, height.
+const FULL=[0,0,1,1],PARTS={"left half":[0,0,.5,1],"right half":[.5,0,.5,1],"top half":[0,0,1,.5],"bottom half":[0,.5,1,.5],
+  "top left quarter":[0,0,.5,.5],"top right quarter":[.5,0,.5,.5],"bottom left quarter":[0,.5,.5,.5],"bottom right quarter":[.5,.5,.5,.5]};
+const area=()=>({x:100,y:62,w:innerWidth-108,h:innerHeight-150});
+const before=new WeakMap();
+const boxOf=w=>{const r=w.getBoundingClientRect();return[r.left,r.top,r.width,r.height]};
+const wasFull=w=>{const a=area(),r=w.getBoundingClientRect();return r.width>=a.w-10&&r.height>=a.h-10};
+function fill(w,[l,t,wd,ht]){const a=area();if(!before.has(w)&&shown(w))before.set(w,boxOf(w));front(w);setBox(w,a.x+l*a.w,a.y+t*a.h,wd*a.w-6,ht*a.h-6);remember(w)}
+function unsize(w){const b=before.get(w);before.delete(w);if(b){front(w);setBox(w,...b)}else{delete layout[w.dataset.key];place(w.dataset.key)}remember(w)}
+function arrange(list){const cols=Math.ceil(Math.sqrt(list.length)),rows=Math.ceil(list.length/cols);list.forEach((w,i)=>fill(w,[(i%cols)/cols,Math.floor(i/cols)/rows,1/cols,1/rows]))}
+// ---- Minimised screens wait in a row at the bottom ----
+const docked=new Set();
+const titleOf=w=>({weather:"Weather",notes:"Notes",today:"Today",chat:"Chat",review:"Review",memory:"Memory",meridian:"Meridian",money:"Money",agents:"Agents",paper:"Document"})[w.dataset.key]||w.querySelector("b")?.textContent||"Screen";
+function drawDock(){const box=$("#dock");box.textContent="";for(const w of docked){const b=document.createElement("button");b.type="button";b.textContent=titleOf(w);b.onclick=()=>unmin([w]);box.append(b)}}
+function minimise(list){for(const w of list.filter(shown)){w.hidden=true;docked.add(w)}drawDock()}
+function unmin(list){for(const w of list){docked.delete(w);w.hidden=false;if(document.body.classList.contains("ar"))front(w)}drawDock();draw()}
+// A screen opened any other way leaves the row.
+new MutationObserver(()=>{let gone_=false;for(const w of docked)if(!w.hidden){docked.delete(w);gone_=true}if(gone_)drawDock()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
+// "today and money" or "today, money and notes" as a list of screens; null if any part is not a screen.
+function several(words){const keys=words.split(/\s*(?:,| and | plus )\s*/).filter(Boolean).map(keyOf);return keys.length&&keys.every(k=>k&&k!=="cameras")?keys:null}
+function shut(list){const open=list.filter(shown);if(open.length)closed={list:open,at:Date.now()};list.forEach(w=>{w.hidden=true})}
+function arShow(name){const keys=name==="cameras"?["cam0","cam1","cam2","cam3"]:[name];keys.forEach(k=>{const w=WINS[k];if(w&&(!k.startsWith("cam")||w.dataset.q)){w.hidden=false;front(w)}})}
+function arStart(){if(document.body.classList.contains("ar"))return;document.body.classList.add("ar");document.body.classList.remove("full","side");
+  for(const[key,w]of Object.entries(WINS)){w.classList.add("win");place(key)}
+  wx.hidden=notesBox.hidden=false;WINS.today.hidden=WINS.chat.hidden=false;draw()}
+function arStop(){document.body.classList.remove("ar");grabs.clear();cursors.forEach(c=>c.el.remove());cursors.clear();resize=null;
+  for(const w of Object.values(WINS)){w.classList.remove("win","held","hover");w.removeAttribute("style")}
+  wx.hidden=notesBox.hidden=true;home()}
+const NAMES={weather:/weather|clock/,notes:/notes?( pad)?/,today:/today|orders|tasks|to ?do/,chat:/chat|conversation/,review:/review/,memory:/memory/,meridian:/meridian( studio)?|leads?|pipeline/,money:/money|finances?|accounts?/,agents:/agents|board|specialists|team/,paper:/document|doc|paper|result|write[- ]?up|writing/,cameras:/cameras?|feeds?|footage|live feeds?/};
+const shown=w=>w.getClientRects().length>0;
+let follow=null;
+// The tip of the index finger that is stretched out the most.
+function finger(){const hand=[...cursors.values()].filter(c=>c.tip).sort((a,b)=>b.reach-a.reach)[0];return hand&&hand.tip}
+const topWindow=()=>Object.values(WINS).filter(shown).sort((a,b)=>(+b.style.zIndex||0)-(+a.style.zIndex||0))[0];
+const tail=/( (screen|panel|window|tab|camera|feed|footage|live|map|video|page))+$/;
+function keyOf(words){const key=Object.keys(NAMES).find(k=>new RegExp("^("+NAMES[k].source+")( screen| panel| window| tab)?$").test(words));
+  if(key)return key;const bare=words.replace(tail,""),i=feeds.findIndex(f=>!f.hidden&&bare&&f.dataset.q.toLowerCase()===bare);return i<0?undefined:"cam"+i}
+function find(words){if(/^(it|that|this|screen|window|page|browser|that one|this one|this screen|that screen)?$/.test(words))return[topWindow()].filter(Boolean);
+  if(/^(everything|all|them|all of them|screens|the screens|everything else|things)$/.test(words))return Object.values(WINS).filter(shown);
+  const key=keyOf(words);if(!key)return null;return key==="cameras"?feeds:[WINS[key]]}
+function openScreen(key){
+  if(key==="cameras"||key.startsWith("cam"))$("#m-cameras").hidden=false;
+  if(document.body.classList.contains("ar")){arShow(key);draw();return true}
+  if(key==="weather"||key==="notes"){WINS[key].hidden=false;return true}
+  open_(key.startsWith("cam")?"cameras":key);return true}
+// Growing a screen near an edge keeps the whole of it in view, clear of the menu and the top bar.
+function scale(w,k){const r=w.getBoundingClientRect(),wd=Math.min(r.width*k,innerWidth-112),ht=Math.min(r.height*k,innerHeight-150);front(w);
+  const inside=(v,low,high)=>Math.max(low,Math.min(v,high));
+  setBox(w,inside(r.left+(r.width-wd)/2,100,innerWidth-wd-8),inside(r.top+(r.height-ht)/2,62,innerHeight-ht-86),wd,ht);remember(w)}
+// Returns true when the sentence was about the screens on show.
+const ack=()=>["Right away, sir.","At once, sir.","Done, sir."][Math.floor(Math.random()*3)];
+function screenCommand(l){
+  l=l.replace(/\b(please|can you|could you|the|my)\b/g," ").replace(/\s+/g," ").trim();let m;
+  const done=t=>{say(t);return true},none="I do not have a screen by that name open, sir.";
+  if(/^(open|show|close|hide) settings$/.test(l))return false;
+  const inDesk=()=>{if(!document.body.classList.contains("ar"))arStart()};
+  if(m=l.match(/^(?:minimi[sz]e|shrink away|put away|tuck away) (.+)$|^minimi[sz]e$/)){const list=find(m[1]||"");if(!list||!list.length)return done(none);inDesk();minimise(list);return done("Minimised.")}
+  if(m=l.match(/^(?:restore|unminimi[sz]e|maximi[sz]e back)(?: (.+))?$/)){const words=m[1]||"";
+    if(/^(|all|everything|them|screens)$/.test(words)){if(!docked.size)return words?done("Nothing is minimised, sir."):false;unmin([...docked]);return done("Restored.")}
+    const list=find(words);if(list&&list.length){unmin(list);return done("Restored.")}}
+  if(m=l.match(/^(?:only show|show only|just show|close (?:everything|all|all screens) (?:except|but)(?: for)?|hide (?:everything|all) (?:except|but)(?: for)?) (.+)$/)){const keys=several(m[1]);if(!keys)return done(none);
+    inDesk();const keep_=keys.map(k=>WINS[k]);shut(Object.values(WINS).filter(w=>shown(w)&&!keep_.includes(w)));keys.forEach(openScreen);return done("Just that, sir.")}
+  if((m=l.match(/^(?:open|show|bring up|pull up)(?: me)? (.+?)(?: up)?$/))&&/,| and | plus /.test(m[1])&&several(m[1])){inDesk();const keys=several(m[1]);keys.forEach(openScreen);arrange(keys.map(k=>WINS[k]));return done("Here you are, sir.")}
+  if(/^(tile|arrange|organi[sz]e|line up|sort out)( (everything|all|screens|windows|them))?$/.test(l)){const list=Object.values(WINS).filter(shown);if(!list.length||!document.body.classList.contains("ar"))return done("Open some screens on the Desk first, sir.");arrange(list);return done("Arranged.")}
+  if(m=l.match(/^(?:snap|put|move|make)? ?(.*?) ?(?:(?:to|on|into|take up) )?(?:the )?((?:top|bottom) (?:left|right) quarter|(?:left|right|top|bottom) half)$/)){const named=keyOf(m[1]);if(named){inDesk();openScreen(named)}const list=find(m[1]);
+    if(list&&list.length){inDesk();fill(list[0],PARTS[m[2]]);return done("Snapped.")}}
+  if(m=l.match(/^(?:make )?(.*?) ?(?:a (?:bit|lot) |much )?(wider|narrower|taller|shorter)$/)){const list=find(m[1].replace(/^make ?/,""));
+    if(list&&list.length&&document.body.classList.contains("ar")){for(const w of list){const[x,y,wd,ht]=boxOf(w),k=/wider|taller/.test(m[2])?1.3:1/1.3,across=/wider|narrower/.test(m[2]);front(w);
+        const nw=across?Math.min(wd*k,innerWidth-112):wd,nh=across?ht:Math.min(ht*k,innerHeight-150);setBox(w,Math.max(100,Math.min(x+(wd-nw)/2,innerWidth-nw-8)),Math.max(62,Math.min(y+(ht-nh)/2,innerHeight-nh-86)),nw,nh);remember(w)}return done(ack())}}
+  if(m=l.match(/^(?:make )?(.*?) ?(?:back to )?(?:normal|original|usual|default) size$|^(?:exit|leave) full ?screen$/)){const list=find((m[1]||"").replace(/^make ?/,""));if(list&&list.length&&document.body.classList.contains("ar")){list.forEach(unsize);return done("Back to normal.")}}
+  if(/^(reset|tidy)( up)?( layout| screens| everything)?$/.test(l)){layout={};put("ar-layout","");if(document.body.classList.contains("ar"))Object.keys(WINS).forEach(place);return done("Screens reset.")}
+  if(m=l.match(/^(?:close|hide|get rid of|remove|dismiss)(?: (.*))?$/)){const list=find(m[1]||"");if(!list||!list.length){if(/^(everything|all|them|screens)$/.test(m[1]||"")&&!document.body.classList.contains("ar")){home();return done("Closed.")}return done(none)}
+    shut(list);return done("Closed.")}
+  if((m=l.match(/^(?:open|show|bring up|pull up)(?: me)? (.+?)(?: up)?$/))&&keyOf(m[1])){openScreen(keyOf(m[1]));return done("Here you are, sir.")}
+  if(m=l.match(/^(?:put |show |place |arrange )?(.+?) and (.+?) (?:side by side|next to each other)$/)){const a=keyOf(m[1]),b=keyOf(m[2]);if(!a||!b||a===b||a.startsWith("cam")||b.startsWith("cam"))return done(none);
+    if(!document.body.classList.contains("ar"))arStart();[a,b].forEach((k,i)=>{openScreen(k);const w=WINS[k],wd=(innerWidth-130)/2;setBox(w,104+i*(wd+12),100,wd,innerHeight-210);front(w);remember(w)});return done("Side by side, sir.")}
+  l=l.replace(/ hand (corner|side)/," $1").replace(/ (corner|side|of screen|of the screen)$/,"");
+  if(closed&&(/^(bring (it|that|them) back|reopen( (it|that|them|last( screen)?))?)$/.test(l)||(/^undo( that)?$/.test(l)&&closed.at>(gone?gone.at_:0)))){
+    const back=closed.list;closed=null;if(back.some(w=>w.id.startsWith("m-"))&&!document.body.classList.contains("ar"))document.body.classList.add("busy");back.forEach(w=>{w.hidden=false;if(document.body.classList.contains("ar"))front(w)});draw();return done("Back again, sir.")}
+  if((m=l.match(/^(?:bring back|reopen) (.+)$/))&&keyOf(m[1])){openScreen(keyOf(m[1]));return done("Here you are, sir.")}
+  if(follow&&/^(drop( it)?|stop( following)?|leave it( there)?|stay( there)?|there)$/.test(l)){remember(follow);follow=null;return done("Dropped.")}
+  const verb="(?:move|put|drag|send|bring|place)";
+  let words,what;
+  if(m=l.match(new RegExp("^(?:"+verb+" (.*?) ?(?:to )?(?:where (?:finger|hand) is|where i(?: am|'m)? point(?:ing)?|(?:to )?finger|here|there))$"))){words=m[1];what="finger"}
+  else if(m=l.match(/^(?:make )?(.*?) ?follow (?:finger|hand|me)$/)){words=m[1];what="follow"}
+  else if(m=l.match(new RegExp("^"+verb+" (.*?) ?(?:(?:to|in|into|on|at) )?(?:the )?((?:top|bottom|upper|lower) (?:left|right)|left|right|up|down|top|bottom|middle|centre|center)$"))){words=m[1];what=m[2].replace("upper","top").replace("lower","bottom")}
+  else if(m=l.match(/^(?:make )?(.*?) ?(?:a (?:bit|lot) )?(bigger|larger|smaller|full ?screen)$/)){words=m[1].replace(/^make ?/,"");what=m[2]}
+  else if(m=l.match(/^(enlarge|expand|grow|shrink|maximi[sz]e) ?(.*)$/)){words=m[2];what=m[1]}
+  else return false;
+  if((what==="finger"||what==="follow")&&!finger())return done("I cannot see your hand, sir. Turn tracking on and hold it up.");
+  if(!document.body.classList.contains("ar"))arStart();
+  const named=keyOf(words);if(named)openScreen(named);
+  const list=find(words);if(!list||!list.length)return words===""||named?done(none):false;
+  for(const w of list){
+    if(/bigger|larger|enlarge|expand|grow/.test(what))scale(w,1.35);
+    else if(/smaller|shrink/.test(what))scale(w,1/1.35);
+    else if(/full|maxim/.test(what))fill(w,FULL);
+    else if(what==="follow"){front(w);follow=w;return done("Following your finger. Say drop it.")}
+    else{const r=w.getBoundingClientRect();let x=r.left,y=r.top;
+      if(what==="finger"){const at=finger();x=at[0]-r.width/2;y=at[1]-r.height/2}
+      else{if(/left/.test(what))x=12;if(/right/.test(what))x=innerWidth-r.width-12;if(/top|up/.test(what))y=64;if(/bottom|down/.test(what))y=innerHeight-r.height-70;
+        if(/middle|centre|center/.test(what)){x=(innerWidth-r.width)/2;y=(innerHeight-r.height)/2}}
+      front(w);setBox(w,x,y,r.width,r.height);remember(w)}}
+  return done(ack())}
+</script><div id="dock" aria-label="Minimised screens"></div><script src="app.js"></script><script src="tracking-core.js"></script><script src="tracking.js"></script><script src="ui.js"></script><script src="jobs.js"></script></body></html>
