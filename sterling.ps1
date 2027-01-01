@@ -539,7 +539,6 @@ function Send-Answers {
     }
 }
 $asking = New-Object System.Collections.ArrayList
-. (Join-Path $PSScriptRoot "telegram.ps1")
 
 function Send($response, $status, $type, $text) {
     $bytes = [System.Text.Encoding]::UTF8.GetBytes($text)
@@ -720,15 +719,7 @@ while (-not ($window -and $window.HasExited)) {
             }
         }
         elseif ($path -eq "/tracking.js" -or $path -eq "/tracking-core.js" -or $path -eq "/track-worker.js") { Send $response 200 "text/javascript" (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot $path.TrimStart('/'))) }
-        elseif ($request.HttpMethod -eq "POST" -and $path -eq "/telegram") {
-            if ($request.Headers["X-Sterling"] -ne $token) { Send $response 403 "text/plain" "Refused" }
-            else {
-                $result = Send-Telegram $request.Headers["X-Kind"] (Read-Body $request)
-                Send $response $result[0] "text/plain" $result[1]
-            }
-        }
         elseif ($path -eq "/work.js") { Send $response 200 "text/javascript" (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "work.js")) }
-        elseif ($path -eq "/telegram.js") { Send $response 200 "text/javascript" (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "telegram.js")) }
         elseif ($path -eq "/jobs.js") { Send $response 200 "text/javascript" (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "jobs.js")) }
         elseif ($path -eq "/ui.js") { Send $response 200 "text/javascript" (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "ui.js")) }
         elseif ($path -eq "/fonts.css") { Send $response 200 "text/css" (Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "fonts.css")) }

@@ -177,7 +177,6 @@ you name (Leads if blank). Saving again updates the file and puts the old copy i
 - "show my record" lists finished repeating tasks and focus sessions from now on.
 - Business questions include your open leads and this month's recorded money. Gym, faith and family notes are sent only with questions about them, or general planning.
 - Stopping a job closes the AI program working on it.
-- A phone reminder counts as sent only when Telegram accepts it, and is tried again every five minutes if not. Reminders never place calls.
 - Importing a backup checks it, shows what is in it and downloads a copy of your current data first.
 - A red notice appears if something could not be saved.
 

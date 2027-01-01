@@ -4,7 +4,7 @@ Fallback copy made before this work: Downloads\Sterling-backup-31-Dec (no .env, 
 
 ## Checked against the real files (brief section 5.1 was written from an older copy)
 sterling.ps1, overlay/main.js, preload.js, package.json, icon.png, sterling.ico and the /pc, /files,
-/upload and /telegram routes are all present.
+/upload routes are all present.
 
 ## Done and tested here (simulated hands, stand-in AI programs, no Windows PC)
 - In-app confirmation replaces browser boxes and the confirm bypass in tracking
@@ -12,11 +12,10 @@ sterling.ps1, overlay/main.js, preload.js, package.json, icon.png, sterling.ico 
 - Failed saves shown; backup import validated and previewed
 - History for repeating tasks and focus sessions
 - Context sent to the AI is filtered by question
-- Telegram: sent only on success, retried, no automatic calls, re-pairs if the username changes, clearer errors
 - Job stop closes the AI program
 
 ## Not tested
-Real camera and hands, real Claude/ChatGPT answers, Telegram delivery, Windows launch of these changes.
+Real camera and hands, real Claude/ChatGPT answers, Windows launch of these changes.
 Your pinch-drag problem has NOT been reproduced: all simulated drags work. It needs a pinch report from your camera.
 
 ## Added in the second pass (31 December)
